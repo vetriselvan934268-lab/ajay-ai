@@ -32,6 +32,20 @@ MySQL data is persisted in the `nexora_mysql` Docker volume. Stop the services w
 
 Start MySQL in XAMPP, then run `docker compose -f compose.xampp.yaml up --build`. This connects the app container to Windows' XAMPP MySQL through `host.docker.internal`. Set `XAMPP_DB_USERNAME` and `XAMPP_DB_PASSWORD` in `.env` to match XAMPP. Create `nexora_hub` in phpMyAdmin if the MySQL account cannot create databases.
 
+## Deploy to Render
+
+The repository includes `render.yaml` for the Docker web service. Push the project to GitHub, then in Render choose **New → Blueprint**, select the repository, and apply the blueprint. Render builds the existing `Dockerfile` and assigns a public `onrender.com` URL.
+
+Render does not provide a managed MySQL service. Use a separate hosted MySQL provider for production; XAMPP running on your own laptop is not reachable by Render. In the Render service's **Environment** settings, set:
+
+- `DB_URL` to the provider's JDBC URL, for example `jdbc:mysql://<host>:3306/<database>?useSSL=true&serverTimezone=UTC` (use the SSL options required by your provider).
+- `DB_USERNAME` and `DB_PASSWORD` to the hosted database credentials.
+- `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` to the initial admin account. Enter secrets only in Render's environment settings, not in `render.yaml` or Git.
+
+Wait for the service deploy and health check to pass, then open the `onrender.com` URL shown in the Render dashboard. To use a custom address such as `edushild.ai`, add it under the service's **Settings → Custom Domains**, then configure the DNS records Render provides at your domain registrar. The domain must be registered and DNS must finish propagating before that URL works. Update `.vscode/launch.json` to the actual live URL when ready.
+
+Render may restart or sleep services depending on the selected plan. Use a production database with persistent storage and network access from Render; do not use an ephemeral/local database for student records.
+
 ## Accounts and privacy
 
 The bootstrap administrator is created on the first successful startup only when both `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` are set. Its password is stored as a BCrypt hash. Changing those environment values does not change an existing account's password. Students are created by an administrator with a unique email, student ID, and temporary password. Give the student their email and password through a private channel.
