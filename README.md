@@ -46,6 +46,12 @@ Wait for the service deploy and health check to pass, then open the `onrender.co
 
 Render may restart or sleep services depending on the selected plan. Use a production database with persistent storage and network access from Render; do not use an ephemeral/local database for student records.
 
+## Deploy the frontend to Vercel
+
+The repository includes `vercel.json` to publish the static frontend from `src/main/resources/static` and forward `/api/*` requests to the Render backend. In Vercel, import the GitHub repository, keep the project root at the repository root, and deploy. Vercel will give the frontend a `vercel.app` URL.
+
+The Vercel deployment serves only the frontend; Spring Boot and MySQL still run separately. Sign-in, student records, and AI will work only while the Render backend and its hosted MySQL database are healthy. If the Render service URL changes, update the API rewrite destination in `vercel.json` and redeploy Vercel.
+
 ## Accounts and privacy
 
 The bootstrap administrator is created on the first successful startup only when both `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` are set. Its password is stored as a BCrypt hash. Changing those environment values does not change an existing account's password. Students are created by an administrator with a unique email, student ID, and temporary password. Give the student their email and password through a private channel.
